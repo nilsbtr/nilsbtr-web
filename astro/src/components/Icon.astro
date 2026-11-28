@@ -1,0 +1,23 @@
+---
+/** An icon from @hugeicons/core-free-icons, rendered to static SVG at build time. */
+import { type HugeIcon, hugeIconMarkup } from "../lib/hugeicon";
+
+interface Props {
+  icon: HugeIcon;
+  strokeWidth?: number;
+  class?: string;
+}
+
+const { icon, strokeWidth = 1.5, class: className } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width="24"
+  height="24"
+  fill="none"
+  aria-hidden="true"
+  class={className}
+  set:html={hugeIconMarkup(icon, strokeWidth)}
+/>

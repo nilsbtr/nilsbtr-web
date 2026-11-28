@@ -1,0 +1,158 @@
+/*
+ * Entrances in plain CSS.
+ *
+ * The Next.js version renders every entrance with `opacity: 0` and waits for React to hydrate
+ * before Motion plays it. Here the same choreography runs as CSS animations, which start as
+ * soon as the HTML is parsed, so nothing waits for JavaScript. Curves and durations mirror
+ * src/components/motion/tokens.ts. Each element sets its start time in seconds as `--delay`.
+ *
+ * Reduced motion is handled by the base layer in global.css: durations and delays collapse to
+ * zero and every element shows in its final state.
+ */
+
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    filter: blur(6px);
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reveal-scale {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.96;
+  }
+}
+
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+@keyframes reveal-drop {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}
+
+/*
+ * The name is uncovered by a clip that sweeps left to right, as if written. The clip reaches
+ * past the box by a fraction of an em so the slanted cursive glyphs are not cut off.
+ */
+@keyframes write-on {
+  from {
+    clip-path: inset(-0.35em calc(100% + 0.25em) -0.35em -0.25em);
+  }
+  to {
+    clip-path: inset(-0.35em -0.35em -0.35em -0.25em);
+  }
+}
+
+@keyframes ripple {
+  0% {
+    opacity: 0;
+    scale: 1;
+  }
+  5% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 5;
+  }
+}
+
+.reveal-rise,
+.reveal-fade,
+.reveal-scale,
+.reveal-pop,
+.reveal-drop {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--delay, 0) * 1s);
+}
+
+.reveal-rise {
+  animation-name: reveal-rise;
+}
+.reveal-fade {
+  animation-name: reveal-fade;
+}
+.reveal-scale {
+  animation-name: reveal-scale;
+}
+.reveal-drop {
+  animation-name: reveal-drop;
+}
+/* Overshoots like the "bouncy" spring of the original. */
+.reveal-pop {
+  animation-name: reveal-pop;
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.write-on {
+  animation:
+    write-on 0.83s cubic-bezier(0.65, 0, 0.35, 1) both,
+    reveal-fade 0.2s ease-out both;
+  animation-delay: calc(var(--delay, 0) * 1s);
+}
+
+.hero-ripple {
+  opacity: 0;
+  animation: ripple 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--delay, 0) * 1s);
+}
+
+.hero-glow {
+  animation: reveal-fade 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+/* Tooltip of the icon links, drawn from the link's `data-tip`. */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 4px;
+  z-index: 50;
+  padding: 0.375rem 0.75rem;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.15s ease-out,
+    translate 0.15s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-tip]:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+    transition-delay: 0.25s;
+  }
+}
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  translate: -50% 0;
+}

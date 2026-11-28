@@ -1,0 +1,208 @@
+---
+/**
+ * Fixed top bar: brand, primary navigation, theme switch and the sign-in link.
+ *
+ * Differences to the Next.js header:
+ * - The mobile menu is a native popover (`popovertarget`), so it needs no JavaScript.
+ * - The current-page rule is plain CSS. It does not slide between pages.
+ * - Signed-in users are not detected; the prototype always shows the sign-in link.
+ */
+import { Menu02Icon, Moon02Icon, Sun03Icon, UserIcon } from "@hugeicons/core-free-icons";
+
+import { NAV_ITEMS, siteConfig } from "../data/site";
+import Icon from "./Icon.astro";
+
+const pathname = Astro.url.pathname;
+const HEADER_BUTTON =
+  "flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground";
+---
+
+<header
+  class="reveal-drop fixed inset-x-0 top-0 z-50 flex h-14 items-center border-b border-border/60 bg-background/80 px-4 backdrop-blur-xl sm:px-6"
+>
+  <div class="flex-1">
+    <a
+      href="/"
+      aria-label={`${siteConfig.handle}, home`}
+      class="rounded-sm font-cursive text-2xl tracking-wide text-foreground outline-offset-4 transition-colors hover:text-brand"
+    >
+      {siteConfig.handle}
+    </a>
+  </div>
+
+  <nav aria-label="Main" class="hidden md:block">
+    <ul class="flex items-center gap-1">
+      {
+        NAV_ITEMS.map((item) =>
+          item.disabled ? (
+            <li>
+              <span
+                aria-disabled="true"
+                class="block cursor-default rounded-md px-3 py-2 text-sm font-medium text-muted-foreground/60 select-none"
+              >
+                {item.label}
+                <span class="ml-1.5 align-middle text-2xs tracking-wide uppercase">Soon</span>
+              </span>
+            </li>
+          ) : (
+            <li>
+              <a
+                href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
+                class:list={[
+                  "nav-link relative block rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  pathname === item.href
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          )
+        )
+      }
+    </ul>
+  </nav>
+
+  <div class="flex flex-1 items-center justify-end gap-0.5">
+    <button
+      type="button"
+      data-theme-toggle
+      aria-label="Toggle color theme"
+      title="Toggle color theme"
+      class={HEADER_BUTTON}
+    >
+      <Icon icon={Sun03Icon} class="hidden size-5 dark:block" />
+      <Icon icon={Moon02Icon} class="size-5 dark:hidden" />
+    </button>
+
+    <button
+      type="button"
+      popovertarget="mobile-nav"
+      aria-label="Open navigation menu"
+      class:list={[HEADER_BUTTON, "md:hidden"]}
+    >
+      <Icon icon={Menu02Icon} strokeWidth={2} class="size-5" />
+    </button>
+
+    <a href="/login" aria-label="Sign in" title="Sign in" class={HEADER_BUTTON}>
+      <span
+        class="flex size-6 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      >
+        <Icon icon={UserIcon} class="size-4" />
+      </span>
+    </a>
+  </div>
+</header>
+
+<div
+  id="mobile-nav"
+  popover
+  class="mobile-nav w-48 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md"
+>
+  <p class="px-2 py-1.5 text-xs text-muted-foreground">Navigation</p>
+  <div aria-hidden="true" class="-mx-1 my-1 h-px bg-border"></div>
+  <nav aria-label="Main">
+    <ul>
+      {
+        NAV_ITEMS.map((item) =>
+          item.disabled ? (
+            <li>
+              <span
+                aria-disabled="true"
+                class="flex items-center justify-between rounded-sm px-2 py-2.5 text-sm text-muted-foreground/60"
+              >
+                {item.label}
+                <span class="text-2xs tracking-wide uppercase">Soon</span>
+              </span>
+            </li>
+          ) : (
+            <li>
+              <a
+                href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
+                class:list={[
+                  "flex items-center justify-between rounded-sm px-2 py-2.5 text-sm outline-offset-0 transition-colors hover:bg-accent hover:text-accent-foreground",
+                  pathname === item.href && "font-medium",
+                ]}
+              >
+                {item.label}
+                {pathname === item.href && (
+                  <span aria-hidden="true" class="size-1.5 rounded-full bg-current" />
+                )}
+              </a>
+            </li>
+          )
+        )
+      }
+    </ul>
+  </nav>
+</div>
+
+<style>
+  /* Rule under the current page's link, spanning the label only. */
+  .nav-link[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 12px 4px;
+    height: 1px;
+    background: var(--brand);
+  }
+
+  /* Anchored below the menu button at the top right, instead of centred like a default popover. */
+  .mobile-nav {
+    inset: auto;
+    top: calc(3.5rem + 8px);
+    right: 1rem;
+    margin: 0;
+  }
+</style>
+
+<script>
+  /*
+   * Theme switch. The stored value and the class on <html> follow next-themes, so a visitor's
+   * choice carries over between the two versions. The new theme spreads out in a circle from
+   * the button where view transitions are supported.
+   */
+  const STORAGE_KEY = "theme";
+
+  function setTheme(theme: "light" | "dark") {
+    const root = document.documentElement;
+    root.classList.toggle("dark", theme === "dark");
+    root.style.colorScheme = theme;
+    try {
+      localStorage.setItem(STORAGE_KEY, theme);
+    } catch {
+      // Storage can be unavailable; the switch then lasts for this page only.
+    }
+  }
+
+  document.querySelector<HTMLButtonElement>("[data-theme-toggle]")?.addEventListener("click", (event) => {
+    const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+    const canAnimate =
+      "startViewTransition" in document &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!canAnimate) {
+      setTheme(next);
+      return;
+    }
+
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    const transition = document.startViewTransition(() => setTheme(next));
+    void transition.ready.then(() => {
+      document.documentElement.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        {
+          duration: 600,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    });
+  });
+</script>

@@ -1,0 +1,290 @@
+/*
+ * Design tokens and base styles, taken from the Next.js app (src/app/globals.css).
+ * Changed for the prototype: fonts come from Fontsource instead of next/font, and the
+ * shadcn/tw-animate imports are dropped because no shadcn component is used here.
+ */
+@import "tailwindcss";
+@import "@fontsource-variable/outfit/wght.css";
+@import "@fontsource-variable/caveat/wght.css";
+@import "@fontsource/merriweather/latin-300-italic.css";
+@import "@fontsource/merriweather/latin-400.css";
+@import "./motion.css";
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /*
+   * Light theme: warm paper rather than white. The page sits well below full
+   * brightness, nothing is pure white or pure black, and every neutral carries
+   * the same warm hue, so large areas stay easy on the eyes while text keeps
+   * AA contrast (body 12.9:1, muted 5.7:1).
+   */
+  --background: oklch(0.945 0.012 90);
+  --foreground: oklch(0.27 0.012 75);
+  --card: oklch(0.968 0.009 90);
+  --card-foreground: oklch(0.27 0.012 75);
+  --popover: oklch(0.975 0.008 90);
+  --popover-foreground: oklch(0.27 0.012 75);
+  --primary: oklch(0.7414 0.0738 84.5946);
+  --primary-foreground: oklch(0.27 0.012 75);
+  --secondary: oklch(0.895 0.02 90);
+  --secondary-foreground: oklch(0.27 0.012 75);
+  --muted: oklch(0.918 0.016 90);
+  --muted-foreground: oklch(0.475 0.028 85);
+  --accent: oklch(0.7414 0.0738 84.5946);
+  --accent-foreground: oklch(0.27 0.012 75);
+  --destructive: oklch(0.53 0.2002 26.4057);
+  --destructive-foreground: oklch(0.975 0.008 90);
+
+  --border: oklch(0.872 0.024 92);
+  --input: oklch(0.615 0.03 92);
+  --ring: oklch(0.495 0.075 84.6);
+
+  /* The primary hue, darkened until it reads as text or an icon on the page (4.5:1). */
+  --brand: oklch(0.495 0.075 84.6);
+
+  /* Centre of the glow behind the hero: light falling on the paper. */
+  --hero-glow: oklch(0.978 0.034 88 / 0.8);
+
+  --chart-1: oklch(0.7414 0.0738 84.5946);
+  --chart-2: oklch(0.3738 0.0116 258.366);
+  --chart-3: oklch(0.895 0.02 90);
+  --chart-4: oklch(0.5933 0.0472 87.9063);
+  --chart-5: oklch(0.2958 0.0084 255.5667);
+
+  --sidebar: oklch(0.918 0.016 90);
+  --sidebar-foreground: oklch(0.27 0.012 75);
+  --sidebar-primary: oklch(0.7414 0.0738 84.5946);
+  --sidebar-primary-foreground: oklch(0.27 0.012 75);
+  --sidebar-accent: oklch(0.872 0.024 92);
+  --sidebar-accent-foreground: oklch(0.27 0.012 75);
+  --sidebar-border: oklch(0.872 0.024 92);
+  --sidebar-ring: oklch(0.7414 0.0738 84.5946);
+
+  --font-sans: "Outfit Variable", Outfit, -apple-system, sans-serif;
+  --font-serif: Merriweather, ui-serif, serif;
+  --font-mono: JetBrains Mono, monospace;
+  --font-cursive: "Caveat Variable", Caveat, cursive;
+
+  --radius: 0.45rem;
+
+  /*
+   * Elevation. Resting surfaces are flat (border only). Shadows are reserved
+   * for layers that float above the page (menus, dialogs, toasts) and for the
+   * hover lift of interactive surfaces. The scale is defined once and scaled
+   * up in dark mode, where a shadow needs more weight to register.
+   */
+  --shadow-color: 30 12% 10%;
+  --shadow-strength: 1;
+  --shadow-2xs: 0 1px 1px 0 hsl(var(--shadow-color) / calc(0.03 * var(--shadow-strength)));
+  --shadow-xs: 0 1px 2px 0 hsl(var(--shadow-color) / calc(0.04 * var(--shadow-strength)));
+  --shadow-sm:
+    0 1px 2px 0 hsl(var(--shadow-color) / calc(0.04 * var(--shadow-strength))),
+    0 2px 6px -1px hsl(var(--shadow-color) / calc(0.05 * var(--shadow-strength)));
+  --shadow: var(--shadow-sm);
+  --shadow-md:
+    0 2px 4px -1px hsl(var(--shadow-color) / calc(0.04 * var(--shadow-strength))),
+    0 8px 18px -4px hsl(var(--shadow-color) / calc(0.08 * var(--shadow-strength)));
+  --shadow-lg:
+    0 4px 8px -2px hsl(var(--shadow-color) / calc(0.05 * var(--shadow-strength))),
+    0 16px 32px -8px hsl(var(--shadow-color) / calc(0.1 * var(--shadow-strength)));
+  --shadow-xl:
+    0 8px 16px -4px hsl(var(--shadow-color) / calc(0.06 * var(--shadow-strength))),
+    0 28px 56px -12px hsl(var(--shadow-color) / calc(0.14 * var(--shadow-strength)));
+  --shadow-2xl: 0 32px 72px -16px hsl(var(--shadow-color) / calc(0.22 * var(--shadow-strength)));
+
+  /* Accent of an interactive surface on hover; set per element to a brand color. */
+  --surface-accent: var(--brand);
+
+  --tracking-normal: -0.02em;
+  --spacing: 0.25rem;
+}
+
+.dark {
+  --background: oklch(0.1904 0.004 106.7692);
+  --foreground: oklch(0.9755 0.0067 97.351);
+  --card: oklch(0.2343 0.0038 106.6863);
+  --card-foreground: oklch(0.9755 0.0067 97.351);
+  --popover: oklch(0.2343 0.0038 106.6863);
+  --popover-foreground: oklch(0.9755 0.0067 97.351);
+  --primary: oklch(0.8039 0.0702 84.7579);
+  --primary-foreground: oklch(0.1904 0.004 106.7692);
+  --secondary: oklch(0.2901 0.0061 78.232);
+  --secondary-foreground: oklch(0.9755 0.0067 97.351);
+  --muted: oklch(0.2596 0.0037 106.6523);
+  --muted-foreground: oklch(0.7006 0.0154 84.5911);
+  --accent: oklch(0.8039 0.0702 84.7579);
+  --accent-foreground: oklch(0.1904 0.004 106.7692);
+  --destructive: oklch(0.7 0.19 25.3313);
+  --destructive-foreground: oklch(0.9755 0.0067 97.351);
+  --border: oklch(0.2901 0.0061 78.232);
+  --input: oklch(0.5 0.008 80);
+  --ring: oklch(0.8039 0.0702 84.7579);
+
+  --brand: oklch(0.8039 0.0702 84.7579);
+
+  /* Here the glow is the primary color, faint enough to read as warm light. */
+  --hero-glow: oklch(0.8039 0.0702 84.7579 / 0.08);
+
+  --chart-1: oklch(0.8039 0.0702 84.7579);
+  --chart-2: oklch(0.5498 0.0111 252.878);
+  --chart-3: oklch(0.3142 0.006 78.2414);
+  --chart-4: oklch(0.6926 0.0459 87.9527);
+  --chart-5: oklch(0.217 0.0038 106.7146);
+
+  --sidebar: oklch(0.1904 0.004 106.7692);
+  --sidebar-foreground: oklch(0.9755 0.0067 97.351);
+  --sidebar-primary: oklch(0.8039 0.0702 84.7579);
+  --sidebar-primary-foreground: oklch(0.1904 0.004 106.7692);
+  --sidebar-accent: oklch(0.2901 0.0061 78.232);
+  --sidebar-accent-foreground: oklch(0.9755 0.0067 97.351);
+  --sidebar-border: oklch(0.2901 0.0061 78.232);
+  --sidebar-ring: oklch(0.8039 0.0702 84.7579);
+
+  --shadow-color: 0 0% 0%;
+  --shadow-strength: 5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-serif: var(--font-serif);
+  --font-cursive: var(--font-cursive);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-normal: var(--tracking-normal);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+  /* Letter-spacing for small uppercase labels. */
+  --tracking-caps: 0.2em;
+
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: 1rem;
+}
+
+/*
+ * Motion defaults for CSS transitions, matching the tokens in
+ * src/components/motion/tokens.ts: every `transition-*` utility decelerates on
+ * the same curve and takes 200ms unless it asks for something else.
+ */
+@theme {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * The theme switch is drawn by ThemeToggle as a circle growing from the
+ * button, so the default cross-fade of the view transition is turned off.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    /* Keep anchor targets and focused elements clear of the fixed header. */
+    scroll-padding-top: 5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    letter-spacing: var(--tracking-normal);
+  }
+
+  /*
+   * Default focus indicator. Form controls and buttons replace it with their
+   * own ring; everything else (links, cards, custom triggers) uses this.
+   */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Password fields bring their own show/hide toggle; drop the one Edge adds. */
+  input::-ms-reveal {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

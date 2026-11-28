@@ -71,7 +71,7 @@ const eslintConfig = defineConfig([
     },
   },
   ...boundaries,
-  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts", "astro/**"]),
   eslintConfigPrettier,
 ]);
 

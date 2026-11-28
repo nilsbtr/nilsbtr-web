@@ -1,0 +1,91 @@
+---
+/**
+ * Home page, rebuilt from src/app/(site)/page.tsx. The page is static HTML; the entrances
+ * are CSS animations with the same order and timing as the Motion version:
+ *
+ *   0.00s  "Hi, I'm" rises in
+ *   0.20s  the name is written out (0.83s)
+ *   0.88s  the full stop pops in, a ring spreads from it; the rest follows 0.09s apart
+ */
+import HeroGlow from "../components/HeroGlow.astro";
+import IconLinkList from "../components/IconLinkList.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { FEATURED, SOCIALS } from "../data/site";
+
+const NAME_DELAY = 0.2;
+const DOT_DELAY = 0.88;
+/** Delay between the blocks that follow the hero (STAGGER.base). */
+const BEAT = 0.09;
+const beat = (index: number) => (DOT_DELAY + index * BEAT).toFixed(2);
+
+const TEXT_LINK =
+  "rounded-sm text-foreground underline decoration-foreground/30 decoration-1 underline-offset-4 transition-all duration-300 hover:text-brand hover:decoration-brand hover:underline-offset-[7px]";
+const EYEBROW = "mb-4 text-2xs font-medium tracking-caps text-muted-foreground uppercase";
+---
+
+<BaseLayout>
+  <div class="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6 pt-24 pb-20">
+    <HeroGlow />
+
+    <p
+      class="reveal-rise font-serif text-lg leading-none font-light text-muted-foreground italic sm:text-xl"
+    >
+      Hi, I&apos;m
+    </p>
+
+    <h1
+      class="my-10 font-cursive text-[clamp(5rem,16vw,9.5rem)] leading-[0.9] text-foreground sm:my-12"
+    >
+      <span class="write-on inline-block" style={`--delay: ${NAME_DELAY}`}>Nils</span><span
+        aria-hidden="true"
+        class="relative inline-block"
+        ><span class="hero-dot reveal-pop inline-block text-primary" style={`--delay: ${DOT_DELAY}`}
+        ></span><span
+          class="hero-ripple pointer-events-none absolute bottom-[0.155em] left-[calc(50%+0.035em)] size-[0.12em] -translate-x-1/2 rounded-full border border-primary motion-reduce:hidden"
+          style={`--delay: ${DOT_DELAY + 0.08}`}></span></span
+      ><span class="sr-only"> Böttcher, a developer from Germany</span>
+    </h1>
+
+    <div
+      class="flex flex-col gap-5 text-[0.9375rem] leading-[1.75] text-pretty text-muted-foreground sm:text-base"
+    >
+      <p class="reveal-rise" style={`--delay: ${beat(0)}`}>
+        A developer from Germany. I spend my days writing <span class="text-foreground"
+          >TypeScript</span
+        > and <span class="text-foreground">Go</span>, training at the gym, listening to music, and
+        fussing over the small details that make software feel considered.
+      </p>
+      <p class="reveal-rise" style={`--delay: ${beat(1)}`}>
+        The rest of the site goes a little deeper — <a href="/stack" class={TEXT_LINK}
+          >what I build with</a
+        >, or <a href="/social" class={TEXT_LINK}>where else to find me</a>. Say hi any time.
+      </p>
+    </div>
+
+    <div class="mt-12">
+      <p class:list={["reveal-fade", EYEBROW]} style={`--delay: ${beat(2)}`}>Stack</p>
+      <IconLinkList
+        label="What I build with"
+        class="max-w-84 sm:max-w-none"
+        delay={Number(beat(3))}
+        items={FEATURED.map((tech) => ({ label: tech.name, href: tech.href, brand: tech.mark }))}
+      />
+    </div>
+
+    <div class="mt-8">
+      <p class:list={["reveal-fade", EYEBROW]} style={`--delay: ${beat(4)}`}>Socials</p>
+      <IconLinkList
+        label="Where to find me"
+        delay={Number(beat(5))}
+        items={SOCIALS.map((social) => ({ label: social.name, href: social.href, icon: social.icon }))}
+      />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* The full stop is drawn with CSS so it stays out of the heading's text. */
+  .hero-dot::before {
+    content: ".";
+  }
+</style>

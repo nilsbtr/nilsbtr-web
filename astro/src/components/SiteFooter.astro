@@ -1,0 +1,27 @@
+---
+import { LEGAL_NAV_ITEMS, siteConfig } from "../data/site";
+
+const LINK_CLASS = "rounded-sm transition-colors hover:text-foreground";
+---
+
+<footer class="border-t border-border/60 px-6 py-6 text-xs text-muted-foreground">
+  <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 sm:flex-row">
+    <p>© {new Date().getFullYear()} {siteConfig.name}</p>
+    <nav aria-label="Legal">
+      <ul class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        {
+          LEGAL_NAV_ITEMS.map((item) => (
+            <li>
+              <a href={item.href} class={LINK_CLASS}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <button type="button" data-privacy-settings class={LINK_CLASS}>Privacy settings</button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</footer>

@@ -1,0 +1,51 @@
+---
+/**
+ * A row of icon-only links to other sites. The icon is 20px, its hit area 36px; the list
+ * pulls itself outward by the difference so the icons line up with the text around them.
+ * The items reveal one after another, `stagger` seconds apart, from `delay` on.
+ */
+import type { SimpleIcon } from "simple-icons";
+
+import type { HugeIcon } from "../lib/hugeicon";
+import Icon from "./Icon.astro";
+
+type Item = { label: string; href: string } & (
+  | { brand: SimpleIcon; icon?: never }
+  | { icon: HugeIcon; brand?: never }
+);
+
+interface Props {
+  label: string;
+  items: Item[];
+  delay: number;
+  stagger?: number;
+  class?: string;
+}
+
+const { label, items, delay, stagger = 0.04, class: className } = Astro.props;
+---
+
+<ul aria-label={label} class:list={["-m-2 flex flex-wrap items-center gap-x-2", className]}>
+  {
+    items.map((item, index) => (
+      <li class="reveal-scale flex" style={`--delay: ${(delay + index * stagger).toFixed(2)}`}>
+        <a
+          href={item.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${item.label} (opens in a new tab)`}
+          data-tip={item.label}
+          class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground/85 transition-all duration-300 hover:scale-110 hover:text-brand focus-visible:text-brand motion-reduce:transition-none motion-reduce:hover:scale-100"
+        >
+          {item.brand ? (
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-5">
+              <path d={item.brand.path} />
+            </svg>
+          ) : (
+            <Icon icon={item.icon} class="size-5" />
+          )}
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,83 @@
+---
+import "../styles/global.css";
+
+import caveatUrl from "@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2?url";
+import outfitUrl from "@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url";
+
+import ConsentBanner from "../components/ConsentBanner.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import { SOCIALS, siteConfig } from "../data/site";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = siteConfig.name, description = siteConfig.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: siteConfig.name,
+  alternateName: siteConfig.handle,
+  url: Astro.site?.href,
+  sameAs: SOCIALS.map((social) => social.href),
+};
+---
+
+<!doctype html>
+<html lang="en" class="dark" style="color-scheme: dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={siteConfig.themeColor.light} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={siteConfig.themeColor.dark} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={siteConfig.locale} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={siteConfig.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:creator" content={siteConfig.twitterHandle} />
+
+    <!-- Only the two faces visible above the fold are preloaded. -->
+    <link rel="preload" href={outfitUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={caveatUrl} as="font" type="font/woff2" crossorigin />
+
+    <!-- Applies the stored theme before the first paint. Same storage key and default as next-themes. -->
+    <script is:inline>
+      try {
+        const stored = localStorage.getItem("theme") || "dark";
+        const dark =
+          stored === "dark" ||
+          (stored === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      } catch {}
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  </head>
+  <body class="flex min-h-dvh flex-col font-sans antialiased">
+    <a
+      href="#main"
+      class="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:top-3 focus-visible:left-3 focus-visible:z-60 focus-visible:rounded-md focus-visible:bg-popover focus-visible:px-4 focus-visible:py-2 focus-visible:text-sm focus-visible:font-medium focus-visible:text-popover-foreground focus-visible:shadow-md"
+    >
+      Skip to content
+    </a>
+    <SiteHeader />
+    <main id="main" tabindex="-1" class="flex flex-1 flex-col outline-none">
+      <slot />
+    </main>
+    <SiteFooter />
+    <ConsentBanner />
+  </body>
+</html>
